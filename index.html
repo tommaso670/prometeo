@@ -2,8 +2,10 @@
 <html lang="it">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#080808">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <title>Prometeo</title>
 <style>
 :root{--bg:#080808;--panel:#111;--gold:#c9a45c;--light:#f0d99c;--text:#eee;--muted:#888;--border:#292929}
@@ -22,17 +24,6 @@ textarea{flex:1;resize:none;border:0;outline:0;background:transparent;color:whit
 .modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}.modal.open{display:flex}.modal-content{width:100%;max-width:420px;background:#141414;border:1px solid #554326;border-radius:17px;padding:24px}.modal h2{font-size:19px;font-weight:500;margin:0 0 22px}.modal label{display:block;color:#aaa;font-size:13px;margin-bottom:9px}.modal input{width:100%;padding:13px;background:#090909;color:white;border:1px solid #393939;border-radius:10px;outline:none}.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}.modal button{padding:11px 17px;border-radius:9px}.cancel{background:#242424;color:white;border:1px solid #333}.save{background:var(--gold);color:#111;border:0;font-weight:bold}.status{color:var(--muted);font-size:12px;margin-top:12px}
 @media(max-width:650px){header{padding:0 12px}.sidebar{position:absolute;z-index:4;top:70px;bottom:0;left:0;width:min(280px,85vw);box-shadow:10px 0 30px #0009}.sidebar.hidden{display:none}#chat{padding:20px 13px}.message{max-width:92%}.composer-area{padding:11px 11px 16px}.welcome h1{font-size:26px}.flame-large{width:135px;height:155px}}
 
-.attachment-preview{display:flex;align-items:center;gap:10px;margin:0 0 10px;padding:8px 10px;background:#17130d;border:1px solid #6f542c;border-radius:12px;width:max-content;max-width:100%;animation:messageIn .25s ease both}
-.attachment-preview[hidden]{display:none}
-.attachment-preview img{width:54px;height:54px;object-fit:cover;border-radius:8px}
-.attachment-preview span{font-size:12px;color:#e8d2a4;max-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.attachment-preview button{border:0;background:transparent;color:#e8c783;font-size:20px;cursor:pointer}
-.toolbtn{flex:0 0 39px;width:39px;height:39px;border-radius:10px;border:1px solid #5b4729;background:linear-gradient(145deg,#2a2115,#17130d);color:#e8c783;font-size:22px;cursor:pointer;transition:all .22s ease}
-.toolbtn:hover{border-color:#d2ad68;box-shadow:0 0 15px #d2ad6828;transform:translateY(-1px)}
-.generatebtn{font-size:24px;color:#ffe4a0}
-.composer-hint{font-size:10px;color:#82765f;padding:7px 4px 0 5px}
-.message .message-image{display:block;max-width:min(360px,100%);max-height:360px;object-fit:contain;border-radius:12px;margin-top:10px;border:1px solid #8a6c3a55}
-@media(max-width:650px){.toolbtn{flex-basis:36px;width:36px;height:36px}.composer-hint{font-size:9px}.message .message-image{max-height:280px}}
 </style>
 
 <style>
@@ -75,6 +66,50 @@ header{background:linear-gradient(180deg,rgba(24,20,14,.94),rgba(10,10,10,.88));
 @media(max-width:650px){.sidebar{transition:transform .3s cubic-bezier(.2,.8,.2,1)}.message{animation-duration:.38s}}
 </style>
 
+<style>
+/* Ottimizzazione iPhone 12 e area sicura iOS */
+html, body {
+  width: 100%;
+  min-height: 100%;
+  background: #080808;
+  overscroll-behavior: none;
+}
+body {
+  min-height: 100svh;
+  min-height: 100dvh;
+}
+.app {
+  height: 100svh;
+  height: 100dvh;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+@supports (-webkit-touch-callout: none) {
+  input, textarea, button {
+    -webkit-tap-highlight-color: transparent;
+  }
+  textarea {
+    font-size: 16px;
+  }
+}
+@media (max-width: 430px) {
+  header {
+    min-height: 62px;
+    height: 62px;
+    padding-left: 10px;
+    padding-right: 10px;
+  }
+  .logo { width: 36px; height: 42px; }
+  .brand { gap: 8px; font-size: 17px; }
+  .iconbtn { width: 38px; height: 38px; border-radius: 11px; }
+  #chat { padding: 16px 11px; }
+  .composer-area {
+    padding-left: 10px;
+    padding-right: 10px;
+    padding-bottom: max(10px, env(safe-area-inset-bottom));
+  }
+}
+</style>
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
@@ -95,46 +130,99 @@ header{background:linear-gradient(180deg,rgba(24,20,14,.94),rgba(10,10,10,.88));
  </symbol>
 </defs></svg>
 <div class="app">
-<header><div class="left"><button class="iconbtn" id="historyToggle" aria-label="Cronologia">☰</button><div class="brand"><svg class="logo" viewBox="0 0 160 190"><use href="#prometeo-mark"/></svg><span>Prometeo</span></div></div><div class="right"><button class="iconbtn" id="settings" aria-label="Impostazioni">⚙</button></div></header>
+<header><div class="left"><button class="iconbtn" id="historyToggle" aria-label="Cronologia">☰</button><div class="brand"><svg class="logo" viewBox="0 0 160 190"><use href="#prometeo-mark"/></svg><span>Prometeo</span></div></div><div class="right"><button class="iconbtn" id="newChatTop" aria-label="Nuova conversazione" title="Nuova conversazione">＋</button><button class="iconbtn" id="settings" aria-label="Impostazioni">⚙</button></div></header>
 <div class="layout"><aside class="sidebar hidden" id="sidebar"><button class="newchat" id="newChat">＋ &nbsp; Nuova conversazione</button><div class="section-label">CRONOLOGIA</div><div class="history" id="history"></div></aside>
 <main class="main"><div id="chat"></div><div class="composer-area">
-<div id="attachmentPreview" class="attachment-preview" hidden></div>
 <div class="composer">
-<button class="toolbtn" id="uploadImage" type="button" aria-label="Carica immagine" title="Carica un'immagine">＋</button>
-<input id="imageFile" type="file" accept="image/png,image/jpeg,image/webp" hidden>
 <textarea id="prompt" rows="1" placeholder="Scrivi un messaggio..." aria-label="Scrivi un messaggio"></textarea>
-<button class="toolbtn generatebtn" id="generateImage" type="button" aria-label="Genera immagine" title="Genera un'immagine">✧</button>
 <button id="send" aria-label="Invia">↑</button>
 </div>
-<div class="composer-hint">＋ carica un'immagine · ✧ descrivi un'immagine da creare</div>
 </div></main></div></div>
 <div class="modal" id="settingsModal"><div class="modal-content"><h2>Impostazioni</h2><label for="workerUrl">Indirizzo del servizio AI</label><input id="workerUrl" type="url" placeholder="https://nome.workers.dev"><div class="status" id="connectionStatus">Collega il tuo Worker Cloudflare.</div><div class="modal-actions"><button class="cancel" id="closeSettings">Annulla</button><button class="save" id="saveSettings">Salva</button></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const chatBox=$("chat"),promptInput=$("prompt");
-let workerUrl=localStorage.getItem("prometeo_worker")||"https://icy-term-df75.tommasomattiocco.workers.dev";
-let conversations=[],currentId=null,busy=false,selectedImage=null;
-try{conversations=JSON.parse(localStorage.getItem("prometeo_chats")||"[]");if(!Array.isArray(conversations))conversations=[]}catch{conversations=[]}
-function saveChats(){try{localStorage.setItem("prometeo_chats",JSON.stringify(conversations))}catch(e){alert("La cronologia è quasi piena. Elimina qualche vecchia chat o rimuovi immagini dalle conversazioni.")}}
-function current(){return conversations.find(c=>c.id===currentId)}
-function newChat(){if(busy)return;currentId=Date.now().toString(36)+Math.random().toString(36).slice(2);conversations.unshift({id:currentId,title:"Nuova conversazione",messages:[],updated:Date.now()});saveChats();renderChat();renderHistory();promptInput.focus();if(innerWidth<=650)$("sidebar").classList.add("hidden")}
-function renderChat(){chatBox.innerHTML="";const c=current();if(!c||!c.messages.length){chatBox.innerHTML=`<div class="welcome"><svg class="flame-large" viewBox="0 0 160 190"><use href="#prometeo-mark"/></svg><h1>Come posso aiutarti?</h1><p>«Il fuoco donato agli uomini diventi luce per la conoscenza.»</p></div>`;return}c.messages.forEach(m=>addMessage(m.role,m.content,m.images||[]));chatBox.scrollTo({top:chatBox.scrollHeight,behavior:"smooth"})}
-function renderHistory(){const box=$("history");box.innerHTML="";[...conversations].sort((a,b)=>b.updated-a.updated).forEach(c=>{const item=document.createElement("div");item.className="history-item"+(c.id===currentId?" active":"");const name=document.createElement("span");name.className="history-name";name.textContent=c.title||"Nuova conversazione";const del=document.createElement("button");del.className="delete-chat";del.textContent="×";del.title="Elimina conversazione";del.onclick=e=>{e.stopPropagation();if(!confirm("Eliminare questa conversazione?"))return;conversations=conversations.filter(x=>x.id!==c.id);if(currentId===c.id)currentId=null;saveChats();if(!currentId)newChat();else{renderChat();renderHistory()}};item.append(name,del);item.onclick=()=>{if(busy)return;currentId=c.id;renderChat();renderHistory();if(innerWidth<=650)$("sidebar").classList.add("hidden")};box.append(item)});if(!conversations.length)box.innerHTML='<div style="padding:10px;color:#777;font-size:13px">Nessuna conversazione.</div>'}
-function addMessage(role,content,images=[]){const el=document.createElement("div");el.className="message "+role;const txt=document.createElement("div");txt.textContent=content||"";el.append(txt);(images||[]).forEach(src=>{if(typeof src!=="string")return;const img=document.createElement("img");img.className="message-image";img.src=src;img.alt="Immagine allegata";el.append(img)});chatBox.append(el);chatBox.scrollTo({top:chatBox.scrollHeight,behavior:"smooth"});return el}
-function store(role,content,images=[]){const c=current();if(!c)return;c.messages.push({role,content,images});c.updated=Date.now();if(c.title==="Nuova conversazione"&&role==="user"){const title=content||"Immagine";c.title=title.slice(0,38)+(title.length>38?"…":"")}saveChats();renderHistory()}
-function clearSelectedImage(){selectedImage=null;$("attachmentPreview").hidden=true;$("attachmentPreview").innerHTML="";$("imageFile").value=""}
-function showSelectedImage(dataUrl,name){selectedImage={dataUrl,name};const box=$("attachmentPreview");box.hidden=false;box.innerHTML="";const img=document.createElement("img");img.src=dataUrl;const label=document.createElement("span");label.textContent=name;const remove=document.createElement("button");remove.type="button";remove.textContent="×";remove.setAttribute("aria-label","Rimuovi immagine");remove.onclick=clearSelectedImage;box.append(img,label,remove)}
-function compressImage(file){return new Promise((resolve,reject)=>{const reader=new FileReader();reader.onerror=()=>reject(new Error("Non riesco a leggere il file."));reader.onload=()=>{const image=new Image();image.onerror=()=>reject(new Error("Formato immagine non valido."));image.onload=()=>{const scale=Math.min(1,1280/Math.max(image.width,image.height));const canvas=document.createElement("canvas");canvas.width=Math.max(1,Math.round(image.width*scale));canvas.height=Math.max(1,Math.round(image.height*scale));canvas.getContext("2d").drawImage(image,0,0,canvas.width,canvas.height);resolve(canvas.toDataURL("image/jpeg",.72))};image.src=reader.result};reader.readAsDataURL(file)})}
-async function handleImageFile(file){if(!file)return;if(!["image/jpeg","image/png","image/webp"].includes(file.type)){alert("Scegli un'immagine JPG, PNG o WebP.");return}if(file.size>12*1024*1024){alert("L'immagine è troppo grande. Scegline una sotto i 12 MB.");return}try{const data=await compressImage(file);showSelectedImage(data,file.name)}catch(e){alert(e.message)}}
-async function sendMessage(){const text=promptInput.value.trim();if((!text&&!selectedImage)||busy)return;if(!workerUrl){$("settingsModal").classList.add("open");return}if(!currentId)newChat();busy=true;$("send").disabled=true;$("generateImage").disabled=true;$("uploadImage").disabled=true;promptInput.value="";promptInput.style.height="auto";
-const attached=selectedImage?[selectedImage.dataUrl]:[];addMessage("user",text,attached);store("user",text,attached);clearSelectedImage();const typing=addMessage("assistant","Prometeo sta elaborando...");
-try{const messages=current().messages.slice(-12).map(m=>({role:m.role,content:m.content,images:m.images||[]}));const apiMessages=messages.map(m=>({role:m.role,content:(m.images&&m.images.length)?[{type:"text",text:m.content||"Osserva l'immagine allegata e rispondi in italiano."},...m.images.map(url=>({type:"image_url",image_url:{url}}))]:(m.content||"")}));const response=await fetch(workerUrl.replace(/\/+$/,"")+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:apiMessages})});const data=await response.json();if(!response.ok||!data.risposta)throw new Error(data.errore||"Errore HTTP "+response.status);typing.remove();addMessage("assistant",data.risposta);store("assistant",data.risposta)}catch(e){typing.remove();addMessage("error","Non riesco a completare la richiesta. Controlla il Worker e riprova.\n"+e.message)}finally{busy=false;$("send").disabled=false;$("generateImage").disabled=false;$("uploadImage").disabled=false;promptInput.focus()}}
-async function generateImage(){const prompt=promptInput.value.trim();if(!prompt||busy){if(!prompt)promptInput.focus();return}if(!workerUrl){$("settingsModal").classList.add("open");return}if(!currentId)newChat();busy=true;$("send").disabled=true;$("generateImage").disabled=true;$("uploadImage").disabled=true;promptInput.value="";promptInput.style.height="auto";addMessage("user","Crea un'immagine: "+prompt);store("user","Crea un'immagine: "+prompt);const typing=addMessage("assistant","Sto creando la tua immagine...");
-try{const response=await fetch(workerUrl.replace(/\/+$/,"")+"/api/image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({prompt})});const data=await response.json();if(!response.ok||!data.immagine)throw new Error(data.errore||"Errore durante la generazione");typing.remove();addMessage("assistant","Ecco l'immagine che ho creato.",[data.immagine]);store("assistant","Ecco l'immagine che ho creato.",[data.immagine])}catch(e){typing.remove();addMessage("error","Non sono riuscito a generare l'immagine.\n"+e.message)}finally{busy=false;$("send").disabled=false;$("generateImage").disabled=false;$("uploadImage").disabled=false;promptInput.focus()}}
-$("newChat").onclick=newChat;$("historyToggle").onclick=()=>$("sidebar").classList.toggle("hidden");$("settings").onclick=()=>{$("workerUrl").value=workerUrl;$("settingsModal").classList.add("open")};$("closeSettings").onclick=()=>$("settingsModal").classList.remove("open");
-$("saveSettings").onclick=()=>{const value=$("workerUrl").value.trim().replace(/\/+$/,"");if(!/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(value)){$("connectionStatus").textContent="Inserisci un indirizzo HTTPS valido.";return}workerUrl=value;localStorage.setItem("prometeo_worker",workerUrl);$("settingsModal").classList.remove("open")};
-$("send").onclick=sendMessage;$("generateImage").onclick=generateImage;$("uploadImage").onclick=()=>$("imageFile").click();$("imageFile").onchange=e=>handleImageFile(e.target.files&&e.target.files[0]);
-promptInput.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}});promptInput.addEventListener("input",()=>{promptInput.style.height="auto";promptInput.style.height=Math.min(promptInput.scrollHeight,140)+"px"});
-if(conversations.length){currentId=[...conversations].sort((a,b)=>b.updated-a.updated)[0].id}else{currentId=Date.now().toString(36);conversations.push({id:currentId,title:"Nuova conversazione",messages:[],updated:Date.now()});saveChats()}renderChat();renderHistory();
+const chatBox=$('chat'), promptInput=$('prompt');
+let workerUrl=localStorage.getItem('prometeo_worker')||'https://icy-term-df75.tommasomattiocco.workers.dev';
+let conversations=[], currentId=null, busy=false;
+try { conversations=JSON.parse(localStorage.getItem('prometeo_chats')||'[]'); if(!Array.isArray(conversations)) conversations=[]; }
+catch { conversations=[]; }
+// Le vecchie immagini eventualmente salvate vengono ignorate: Prometeo ora gestisce solo testo.
+conversations.forEach(c=>{ if(Array.isArray(c.messages)) c.messages=c.messages.map(m=>({role:m.role,content:m.content||''})); });
+function saveChats(){ try{localStorage.setItem('prometeo_chats',JSON.stringify(conversations));}catch(e){console.warn('Impossibile salvare la cronologia',e);} }
+function current(){return conversations.find(c=>c.id===currentId);}
+function makeId(){return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,8);}
+function newChat(){
+  if(busy) return;
+  const c={id:makeId(),title:'Nuova conversazione',messages:[],updated:Date.now()};
+  conversations.unshift(c); currentId=c.id; saveChats(); renderChat(); renderHistory(); promptInput.focus();
+  if(innerWidth<=650) $('sidebar').classList.add('hidden');
+}
+function escapeHTML(value){return String(value).replace(/[&<>"']/g,ch=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));}
+function renderMarkdown(value){
+  let html=escapeHTML(value||'');
+  // Formattazione Markdown semplice e sicura: grassetto, corsivo e codice inline.
+  html=html.replace(/`([^`\n]+)`/g,'<code>$1</code>');
+  html=html.replace(/\*\*(.+?)\*\*/gs,'<strong>$1</strong>').replace(/__(.+?)__/gs,'<strong>$1</strong>');
+  html=html.replace(/(^|[^*])\*([^*\n]+)\*(?!\*)/g,'$1<em>$2</em>');
+  return html.replace(/\n/g,'<br>');
+}
+function addMessage(role,content){
+  const el=document.createElement('div'); el.className='message '+role;
+  const txt=document.createElement('div'); txt.className='message-text'; txt.innerHTML=renderMarkdown(content); el.append(txt);
+  chatBox.append(el); chatBox.scrollTo({top:chatBox.scrollHeight,behavior:'smooth'}); return el;
+}
+function renderChat(){
+  chatBox.innerHTML=''; const c=current();
+  if(!c||!c.messages.length){
+    chatBox.innerHTML='<div class="welcome"><svg class="flame-large" viewBox="0 0 160 190"><use href="#prometeo-mark"/></svg><h1>Come posso aiutarti?</h1><p>«Il fuoco donato agli uomini diventi luce per la conoscenza.»</p></div>'; return;
+  }
+  c.messages.forEach(m=>addMessage(m.role,m.content));
+  chatBox.scrollTo({top:chatBox.scrollHeight,behavior:'smooth'});
+}
+function renderHistory(){
+  const box=$('history'); box.innerHTML='';
+  [...conversations].sort((a,b)=>(b.updated||0)-(a.updated||0)).forEach(c=>{
+    const item=document.createElement('div'); item.className='history-item'+(c.id===currentId?' active':'');
+    const name=document.createElement('span'); name.className='history-name'; name.textContent=c.title||'Nuova conversazione';
+    const del=document.createElement('button'); del.className='delete-chat'; del.textContent='×'; del.title='Elimina conversazione';
+    del.onclick=e=>{e.stopPropagation(); if(!confirm('Eliminare questa conversazione?'))return; conversations=conversations.filter(x=>x.id!==c.id); if(currentId===c.id)currentId=null; if(!conversations.length){saveChats();newChat();}else{currentId=conversations[0].id;saveChats();renderChat();renderHistory();}};
+    item.append(name,del); item.onclick=()=>{if(busy)return;currentId=c.id;renderChat();renderHistory();if(innerWidth<=650)$('sidebar').classList.add('hidden');}; box.append(item);
+  });
+  if(!conversations.length)box.innerHTML='<div style="padding:10px;color:#777;font-size:13px">Nessuna conversazione.</div>';
+}
+function store(role,content){
+  const c=current(); if(!c)return; c.messages.push({role,content}); c.updated=Date.now();
+  if(c.title==='Nuova conversazione'&&role==='user'){const title=content.trim()||'Nuova conversazione';c.title=title.slice(0,38)+(title.length>38?'…':'');}
+  saveChats(); renderHistory();
+}
+async function sendMessage(){
+  const text=promptInput.value.trim(); if(!text||busy)return;
+  if(!workerUrl){$('settingsModal').classList.add('open');return;}
+  // Crea la chat PRIMA di impostare busy, così il controllo anti-doppio invio non blocca la creazione.
+  if(!current()) newChat();
+  busy=true; $('send').disabled=true; promptInput.value=''; promptInput.style.height='auto';
+  addMessage('user',text); store('user',text);
+  const typing=addMessage('assistant','Prometeo sta elaborando...');
+  try{
+    const messages=current().messages.slice(-12).map(m=>({role:m.role,content:m.content}));
+    const response=await fetch(workerUrl.replace(/\/+$/,'')+'/api/chat',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({messages})});
+    let data; try{data=await response.json();}catch{throw new Error('Il servizio ha restituito una risposta non valida.');}
+    if(!response.ok||!data.risposta)throw new Error(data.errore||'Errore HTTP '+response.status);
+    typing.remove(); addMessage('assistant',data.risposta); store('assistant',data.risposta);
+  }catch(e){typing.remove();addMessage('error','Non riesco a completare la richiesta. Controlla il collegamento al Worker e riprova.\n'+e.message);}
+  finally{busy=false;$('send').disabled=false;promptInput.focus();}
+}
+$('newChat').onclick=newChat;
+$('newChatTop').onclick=newChat;
+$('historyToggle').onclick=()=>$('sidebar').classList.toggle('hidden');
+$('settings').onclick=()=>{$('workerUrl').value=workerUrl;$('settingsModal').classList.add('open');};
+$('closeSettings').onclick=()=>$('settingsModal').classList.remove('open');
+$('saveSettings').onclick=()=>{const value=$('workerUrl').value.trim().replace(/\/+$/,'');if(!/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(value)){$('connectionStatus').textContent='Inserisci un indirizzo HTTPS valido.';return;}workerUrl=value;localStorage.setItem('prometeo_worker',workerUrl);$('settingsModal').classList.remove('open');};
+$('send').onclick=sendMessage;
+promptInput.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMessage();}});
+promptInput.addEventListener('input',()=>{promptInput.style.height='auto';promptInput.style.height=Math.min(promptInput.scrollHeight,140)+'px';});
+if(conversations.length){conversations.sort((a,b)=>(b.updated||0)-(a.updated||0));currentId=conversations[0].id;}
+else{const c={id:makeId(),title:'Nuova conversazione',messages:[],updated:Date.now()};conversations.push(c);currentId=c.id;saveChats();}
+renderChat();renderHistory();
 </script>
 </body></html>
