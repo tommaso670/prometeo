@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#090909">
+  <meta name="description" content="Prometeo, il tuo assistente personale.">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+  <title>Prometeo</title>
+  <style>
+    :root{color-scheme:dark;--bg:#090909;--panel:#111;--gold:#d5ad5b;--muted:#9a9488;--line:#40331d}
+    *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 50% -20%,#2b2110 0,transparent 55%),var(--bg);color:#f6f1e7;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
+    .app{max-width:760px;margin:auto;min-height:100vh;padding:env(safe-area-inset-top) 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
+    header{height:68px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
+    .brand{display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:2px}.mark{width:38px;height:38px;border:1px solid #8e6d32;border-radius:12px;display:grid;place-items:center;background:#171108}
+    .mark svg{width:25px;height:25px}.iconbtn{background:transparent;color:var(--gold);border:1px solid var(--line);border-radius:12px;padding:9px;font-size:18px}
+    main{flex:1;display:flex;flex-direction:column;padding:38px 0 20px}.eyebrow{color:var(--gold);letter-spacing:3px;font-size:11px;font-weight:700}
+    h1{font-size:clamp(30px,8vw,46px);margin:10px 0 8px;font-weight:600;letter-spacing:-1.5px}.sub{color:var(--muted);margin:0 0 28px}
+    .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.tool{background:linear-gradient(145deg,#17140e,#101010);border:1px solid var(--line);border-radius:16px;padding:17px 15px;text-align:left;color:#f6f1e7;min-height:92px}
+    .tool b{display:block;color:var(--gold);font-size:20px;margin-bottom:9px}.tool span{font-size:14px}
+    .chat{margin-top:24px;border:1px solid var(--line);border-radius:18px;background:#101010;padding:13px;display:flex;gap:9px}
+    input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;font:inherit;padding:8px}input::placeholder{color:#777}
+    .send{background:var(--gold);color:#100d07;border:0;border-radius:12px;padding:0 17px;font-weight:700}
+    .note{font-size:12px;color:#777;text-align:center;margin-top:12px}.messages{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
+    .msg{padding:12px 14px;border-radius:14px;max-width:90%;line-height:1.45;white-space:pre-wrap}.user{align-self:flex-end;background:#332713;border:1px solid #6d5126}.assistant{align-self:flex-start;background:#171717;border:1px solid #333}
+    footer{border-top:1px solid var(--line);padding-top:14px;color:#777;text-align:center;font-size:11px;letter-spacing:1px}
+    .hidden{display:none!important}
+    @media(min-width:600px){.app{padding-left:28px;padding-right:28px}.tools{grid-template-columns:repeat(4,1fr)}}
+  </style>
+</head>
+<body>
+<div class="app">
+  <header>
+    <div class="brand"><div class="mark"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M17 3c1 7-5 8-5 14 0 3 2 5 5 5 4 0 6-3 5-7 4 4 4 9 1 12-4 4-13 2-15-4C5 16 12 11 17 3Z" stroke="#D5AD5B" stroke-width="1.7" stroke-linejoin="round"/><path d="M11 27h11" stroke="#D5AD5B" stroke-width="1.7" stroke-linecap="round"/></svg></div>PROMETEO</div>
+    <button class="iconbtn" id="settings" aria-label="Impostazioni">⚙</button>
+  </header>
+  <main>
+    <section id="home">
+      <div class="eyebrow">IL TUO ASSISTENTE PERSONALE</div>
+      <h1>Buongiorno.</h1>
+      <p class="sub">La conoscenza, sempre a disposizione.</p>
+      <div class="tools">
+        <button class="tool" data-prompt="Aiutami a cercare informazioni sul web."><b>⌕</b><span>Cerca sul web</span></button>
+        <button class="tool" data-prompt="Vorrei creare un'immagine. Aiutami a definire l'idea."><b>✧</b><span>Crea immagini</span></button>
+        <button class="tool" data-prompt="Aiutami a organizzare i miei impegni."><b>▦</b><span>Organizza</span></button>
+        <button class="tool" data-prompt="Vorrei gestire le mie preferenze e la mia memoria."><b>◈</b><span>Memoria</span></button>
+      </div>
+    </section>
+    <section id="chatArea">
+      <div class="messages" id="messages"></div>
+      <form class="chat" id="chatForm">
+        <input id="prompt" autocomplete="off" placeholder="Scrivi a Prometeo..." aria-label="Messaggio">
+        <button class="send" type="submit">Invia</button>
+      </form>
+      <p class="note" id="status">Anteprima iniziale · AI non ancora collegata</p>
+    </section>
+    <section id="settingsArea" class="hidden">
+      <div class="eyebrow">PERSONALIZZAZIONE</div><h1>Impostazioni</h1>
+      <p class="sub">Prometeo · Tema nero e oro</p>
+      <div class="tool"><b>Connessione AI</b><span>Da configurare con un servizio AI e un backend sicuro.</span></div>
+      <p class="note">Non inserire chiavi API o password in questa pagina.</p>
+      <button class="iconbtn" id="back">← Torna alla chat</button>
+    </section>
+  </main>
+  <footer> PROMETEO · INTELLIGENCE • PERSONAL ASSISTANT </footer>
+</div>
+<script>
+  const messages=document.getElementById('messages'), input=document.getElementById('prompt');
+  function add(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;messages.appendChild(d)}
+  function send(text){if(!text.trim())return;document.getElementById('home').classList.add('hidden');add(text,'user');input.value='';add('Sono la prima versione di Prometeo. L’interfaccia è pronta; per rispondere con un modello AI dobbiamo ancora collegare in modo sicuro il servizio di intelligenza artificiale.','assistant')}
+  document.getElementById('chatForm').addEventListener('submit',e=>{e.preventDefault();send(input.value)});
+  document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.prompt;input.focus()}));
+  document.getElementById('settings').onclick=()=>{document.getElementById('home').classList.add('hidden');document.getElementById('chatArea').classList.add('hidden');document.getElementById('settingsArea').classList.remove('hidden')};
+  document.getElementById('back').onclick=()=>{document.getElementById('settingsArea').classList.add('hidden');document.getElementById('chatArea').classList.remove('hidden');document.getElementById('home').classList.remove('hidden')};
+  if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
