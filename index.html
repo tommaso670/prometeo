@@ -22,6 +22,47 @@ textarea{flex:1;resize:none;border:0;outline:0;background:transparent;color:whit
 .modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}.modal.open{display:flex}.modal-content{width:100%;max-width:420px;background:#141414;border:1px solid #554326;border-radius:17px;padding:24px}.modal h2{font-size:19px;font-weight:500;margin:0 0 22px}.modal label{display:block;color:#aaa;font-size:13px;margin-bottom:9px}.modal input{width:100%;padding:13px;background:#090909;color:white;border:1px solid #393939;border-radius:10px;outline:none}.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}.modal button{padding:11px 17px;border-radius:9px}.cancel{background:#242424;color:white;border:1px solid #333}.save{background:var(--gold);color:#111;border:0;font-weight:bold}.status{color:var(--muted);font-size:12px;margin-top:12px}
 @media(max-width:650px){header{padding:0 12px}.sidebar{position:absolute;z-index:4;top:70px;bottom:0;left:0;width:min(280px,85vw);box-shadow:10px 0 30px #0009}.sidebar.hidden{display:none}#chat{padding:20px 13px}.message{max-width:92%}.composer-area{padding:11px 11px 16px}.welcome h1{font-size:26px}.flame-large{width:135px;height:155px}}
 </style>
+
+<style>
+:root{--gold:#d2ad68;--light:#ffe7ad;--gold-deep:#80602d;--border:#332a1b}
+body{background:radial-gradient(ellipse at 50% -25%,#302414 0%,#11100d 35%,#080808 72%);background-attachment:fixed}
+header{background:linear-gradient(180deg,rgba(24,20,14,.94),rgba(10,10,10,.88));border-bottom:1px solid transparent;border-image:linear-gradient(90deg,transparent,#8e6d37 28%,#e6c982 50%,#8e6d37 72%,transparent) 1;backdrop-filter:blur(16px)}
+.brand{background:linear-gradient(110deg,#fff0bf 0%,#c89b4d 35%,#ffe8a6 58%,#9b7134 100%);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:0 0 22px #c99e4a22}
+.logo,.flame-large{filter:drop-shadow(0 3px 2px #000) drop-shadow(0 0 12px #d5ad5c55)}
+.iconbtn{transition:color .25s ease,border-color .25s ease,background .25s ease,transform .25s ease,box-shadow .25s ease}
+.iconbtn:hover{background:linear-gradient(145deg,#332817,#17130d);box-shadow:0 0 18px #c9a45c22;transform:translateY(-1px)}
+.sidebar{background:linear-gradient(180deg,#100e0b,#0a0a0a 70%);transition:transform .32s cubic-bezier(.2,.8,.2,1),opacity .25s ease}
+.newchat{background:linear-gradient(115deg,#302516,#19140d 55%,#241b10);border:1px solid #806338;color:#f5d99a;box-shadow:inset 0 1px #fff2c51c,0 5px 20px #0005;transition:transform .25s ease,box-shadow .25s ease,border-color .25s ease}
+.newchat:hover{transform:translateY(-2px);border-color:#d6b36f;box-shadow:inset 0 1px #fff4d533,0 8px 24px #c99b4a1c}
+.history-item{transition:background .22s ease,color .22s ease,transform .22s ease}
+.history-item:hover{transform:translateX(3px)}
+#chat{scroll-behavior:smooth;overscroll-behavior:contain}
+.welcome{animation:welcomeIn .85s cubic-bezier(.16,1,.3,1) both}
+.welcome h1{background:linear-gradient(100deg,#fff1c5,#d6b16c 48%,#fff0bd);-webkit-background-clip:text;background-clip:text;color:transparent}
+.welcome p{color:#aaa08d}
+.message{box-shadow:0 8px 26px #0002;transform-origin:var(--origin,center);animation:messageIn .48s cubic-bezier(.16,1,.3,1) both;will-change:transform,opacity}
+.message.user{--origin:100% 100%;background:linear-gradient(135deg,#302516,#1b1710 72%);border:1px solid #806338;box-shadow:inset 0 1px #fff2c51a,0 8px 24px #0003}
+.message.assistant{--origin:0 100%;background:linear-gradient(135deg,#191714,#101010 78%);border:1px solid #403522;box-shadow:inset 0 1px #fff2c50a,0 8px 24px #0003}
+.message.error{border:1px solid #633b35;background:#211311}
+.composer-area{background:linear-gradient(180deg,transparent,#0b0a08 38%);border-top:1px solid #40331f}
+.composer{background:linear-gradient(145deg,#1b1915,#111);border:1px solid #4a3b25;box-shadow:inset 0 1px #fff1c50b,0 8px 28px #0004;transition:border-color .3s ease,box-shadow .3s ease,transform .3s ease}
+.composer:focus-within{border-color:#c49b54;box-shadow:0 0 0 3px #c49b5418,0 10px 30px #0005;transform:translateY(-1px)}
+#send{background:linear-gradient(135deg,#ffe7a4 0%,#d1a85d 48%,#987039 100%);box-shadow:inset 0 1px #fff9d8a6,0 3px 12px #c99b4a30;transition:transform .22s ease,filter .22s ease,box-shadow .22s ease}
+#send:hover:not(:disabled){transform:translateY(-2px) scale(1.035);filter:brightness(1.08);box-shadow:0 5px 18px #d0a65a55}
+#send:active:not(:disabled){transform:scale(.96)}
+.modal{backdrop-filter:blur(9px);opacity:0;transition:opacity .25s ease}
+.modal.open{opacity:1}
+.modal-content{background:linear-gradient(145deg,#211b12,#111);border:1px solid #8a6b39;box-shadow:0 22px 70px #000a,inset 0 1px #fff2c51a;animation:modalIn .35s cubic-bezier(.16,1,.3,1) both}
+.modal input{transition:border-color .25s ease,box-shadow .25s ease}
+.modal input:focus{border-color:#c9a45c;box-shadow:0 0 0 3px #c9a45c1c}
+.save{background:linear-gradient(135deg,#ffe7a4,#c69a50 65%,#8e682f);box-shadow:inset 0 1px #fff8d8a0}
+@keyframes messageIn{from{opacity:0;transform:translateY(13px) scale(.985);filter:blur(3px)}to{opacity:1;transform:translateY(0) scale(1);filter:blur(0)}}
+@keyframes welcomeIn{from{opacity:0;transform:translateY(16px);filter:blur(4px)}to{opacity:1;transform:translateY(0);filter:blur(0)}}
+@keyframes modalIn{from{opacity:0;transform:translateY(12px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+@media(max-width:650px){.sidebar{transition:transform .3s cubic-bezier(.2,.8,.2,1)}.message{animation-duration:.38s}}
+</style>
+
 </head>
 <body>
 <svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
@@ -43,7 +84,7 @@ textarea{flex:1;resize:none;border:0;outline:0;background:transparent;color:whit
 </defs></svg>
 <div class="app">
 <header><div class="left"><button class="iconbtn" id="historyToggle" aria-label="Cronologia">☰</button><div class="brand"><svg class="logo" viewBox="0 0 160 190"><use href="#prometeo-mark"/></svg><span>Prometeo</span></div></div><div class="right"><button class="iconbtn" id="settings" aria-label="Impostazioni">⚙</button></div></header>
-<div class="layout"><aside class="sidebar" id="sidebar"><button class="newchat" id="newChat">＋ &nbsp; Nuova conversazione</button><div class="section-label">CRONOLOGIA</div><div class="history" id="history"></div></aside>
+<div class="layout"><aside class="sidebar hidden" id="sidebar"><button class="newchat" id="newChat">＋ &nbsp; Nuova conversazione</button><div class="section-label">CRONOLOGIA</div><div class="history" id="history"></div></aside>
 <main class="main"><div id="chat"></div><div class="composer-area"><div class="composer"><textarea id="prompt" rows="1" placeholder="Scrivi un messaggio..." aria-label="Scrivi un messaggio"></textarea><button id="send" aria-label="Invia">↑</button></div></div></main></div></div>
 <div class="modal" id="settingsModal"><div class="modal-content"><h2>Impostazioni</h2><label for="workerUrl">Indirizzo del servizio AI</label><input id="workerUrl" type="url" placeholder="https://nome.workers.dev"><div class="status" id="connectionStatus">Collega il tuo Worker Cloudflare.</div><div class="modal-actions"><button class="cancel" id="closeSettings">Annulla</button><button class="save" id="saveSettings">Salva</button></div></div></div>
 <script>
@@ -52,9 +93,9 @@ let workerUrl=localStorage.getItem("prometeo_worker")||"https://icy-term-df75.to
 try{conversations=JSON.parse(localStorage.getItem("prometeo_chats")||"[]");if(!Array.isArray(conversations))conversations=[]}catch{conversations=[]}
 function saveChats(){localStorage.setItem("prometeo_chats",JSON.stringify(conversations))}function current(){return conversations.find(c=>c.id===currentId)}
 function newChat(){if(busy)return;currentId=Date.now().toString(36)+Math.random().toString(36).slice(2);conversations.unshift({id:currentId,title:"Nuova conversazione",messages:[],updated:Date.now()});saveChats();renderChat();renderHistory();promptInput.focus();if(innerWidth<=650)$("sidebar").classList.add("hidden")}
-function renderChat(){chatBox.innerHTML="";const c=current();if(!c||!c.messages.length){chatBox.innerHTML=`<div class="welcome"><svg class="flame-large" viewBox="0 0 160 190"><use href="#prometeo-mark"/></svg><h1>Come posso aiutarti?</h1><p>La conoscenza è l'inizio di ogni grande idea.</p></div>`;return}c.messages.forEach(m=>addMessage(m.role,m.content));chatBox.scrollTop=chatBox.scrollHeight}
+function renderChat(){chatBox.innerHTML="";const c=current();if(!c||!c.messages.length){chatBox.innerHTML=`<div class="welcome"><svg class="flame-large" viewBox="0 0 160 190"><use href="#prometeo-mark"/></svg><h1>Come posso aiutarti?</h1><p>«Il fuoco donato agli uomini diventi luce per la conoscenza.»</p></div>`;return}c.messages.forEach(m=>addMessage(m.role,m.content));chatBox.scrollTo({top:chatBox.scrollHeight,behavior:"smooth"})}
 function renderHistory(){const box=$("history");box.innerHTML="";[...conversations].sort((a,b)=>b.updated-a.updated).forEach(c=>{const item=document.createElement("div");item.className="history-item"+(c.id===currentId?" active":"");const name=document.createElement("span");name.className="history-name";name.textContent=c.title||"Nuova conversazione";const del=document.createElement("button");del.className="delete-chat";del.textContent="×";del.title="Elimina conversazione";del.onclick=e=>{e.stopPropagation();if(!confirm("Eliminare questa conversazione?"))return;conversations=conversations.filter(x=>x.id!==c.id);if(currentId===c.id)currentId=null;saveChats();if(!currentId)newChat();else{renderChat();renderHistory()}};item.append(name,del);item.onclick=()=>{if(busy)return;currentId=c.id;renderChat();renderHistory();if(innerWidth<=650)$("sidebar").classList.add("hidden")};box.append(item)});if(!conversations.length)box.innerHTML='<div style="padding:10px;color:#777;font-size:13px">Nessuna conversazione.</div>'}
-function addMessage(role,content){const el=document.createElement("div");el.className="message "+role;el.textContent=content;chatBox.append(el);chatBox.scrollTop=chatBox.scrollHeight;return el}
+function addMessage(role,content){const el=document.createElement("div");el.className="message "+role;el.textContent=content;chatBox.append(el);chatBox.scrollTo({top:chatBox.scrollHeight,behavior:"smooth"});return el}
 function store(role,content){const c=current();if(!c)return;c.messages.push({role,content});c.updated=Date.now();if(c.title==="Nuova conversazione"&&role==="user")c.title=content.slice(0,38)+(content.length>38?"…":"");saveChats();renderHistory()}
 async function sendMessage(){const text=promptInput.value.trim();if(!text||busy)return;if(!workerUrl){$("settingsModal").classList.add("open");return}if(!currentId)newChat();busy=true;$("send").disabled=true;promptInput.value="";promptInput.style.height="auto";addMessage("user",text);store("user",text);const typing=addMessage("assistant","Prometeo sta elaborando...");try{const response=await fetch(workerUrl.replace(/\/+$/,"")+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:current().messages})});if(!response.ok)throw new Error("Errore HTTP "+response.status);const data=await response.json();if(!data.risposta)throw new Error(data.errore||"Risposta non valida");typing.remove();addMessage("assistant",data.risposta);store("assistant",data.risposta)}catch(e){typing.remove();addMessage("error","Non riesco a collegarmi al servizio AI. Controlla il Worker e riprova.\n"+e.message)}finally{busy=false;$("send").disabled=false;promptInput.focus()}}
 $("newChat").onclick=newChat;$("historyToggle").onclick=()=>$("sidebar").classList.toggle("hidden");$("settings").onclick=()=>{$("workerUrl").value=workerUrl;$("settingsModal").classList.add("open")};$("closeSettings").onclick=()=>$("settingsModal").classList.remove("open");
