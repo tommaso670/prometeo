@@ -1,78 +1,65 @@
-<!doctype html>
+<!DOCTYPE html>
 <html lang="it">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#090909">
-  <meta name="description" content="Prometeo, il tuo assistente personale.">
-  <link rel="manifest" href="manifest.webmanifest">
-  <link rel="icon" href="icons/icon.svg" type="image/svg+xml">
-  <title>Prometeo</title>
-  <style>
-    :root{color-scheme:dark;--bg:#090909;--panel:#111;--gold:#d5ad5b;--muted:#9a9488;--line:#40331d}
-    *{box-sizing:border-box} body{margin:0;background:radial-gradient(ellipse at 50% -20%,#2b2110 0,transparent 55%),var(--bg);color:#f6f1e7;font:16px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;min-height:100vh}
-    .app{max-width:760px;margin:auto;min-height:100vh;padding:env(safe-area-inset-top) 18px calc(18px + env(safe-area-inset-bottom));display:flex;flex-direction:column}
-    header{height:68px;display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--line)}
-    .brand{display:flex;align-items:center;gap:11px;font-weight:700;letter-spacing:2px}.mark{width:38px;height:38px;border:1px solid #8e6d32;border-radius:12px;display:grid;place-items:center;background:#171108}
-    .mark svg{width:25px;height:25px}.iconbtn{background:transparent;color:var(--gold);border:1px solid var(--line);border-radius:12px;padding:9px;font-size:18px}
-    main{flex:1;display:flex;flex-direction:column;padding:38px 0 20px}.eyebrow{color:var(--gold);letter-spacing:3px;font-size:11px;font-weight:700}
-    h1{font-size:clamp(30px,8vw,46px);margin:10px 0 8px;font-weight:600;letter-spacing:-1.5px}.sub{color:var(--muted);margin:0 0 28px}
-    .tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}.tool{background:linear-gradient(145deg,#17140e,#101010);border:1px solid var(--line);border-radius:16px;padding:17px 15px;text-align:left;color:#f6f1e7;min-height:92px}
-    .tool b{display:block;color:var(--gold);font-size:20px;margin-bottom:9px}.tool span{font-size:14px}
-    .chat{margin-top:24px;border:1px solid var(--line);border-radius:18px;background:#101010;padding:13px;display:flex;gap:9px}
-    input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:white;font:inherit;padding:8px}input::placeholder{color:#777}
-    .send{background:var(--gold);color:#100d07;border:0;border-radius:12px;padding:0 17px;font-weight:700}
-    .note{font-size:12px;color:#777;text-align:center;margin-top:12px}.messages{display:flex;flex-direction:column;gap:10px;margin-bottom:18px}
-    .msg{padding:12px 14px;border-radius:14px;max-width:90%;line-height:1.45;white-space:pre-wrap}.user{align-self:flex-end;background:#332713;border:1px solid #6d5126}.assistant{align-self:flex-start;background:#171717;border:1px solid #333}
-    footer{border-top:1px solid var(--line);padding-top:14px;color:#777;text-align:center;font-size:11px;letter-spacing:1px}
-    .hidden{display:none!important}
-    @media(min-width:600px){.app{padding-left:28px;padding-right:28px}.tools{grid-template-columns:repeat(4,1fr)}}
-  </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#080808">
+<title>Prometeo</title>
+<style>
+:root{--bg:#080808;--panel:#111;--gold:#c9a45c;--light:#f0d99c;--text:#eee;--muted:#888;--border:#292929}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font-family:Arial,Helvetica,sans-serif;height:100dvh;overflow:hidden}button,input,textarea{font:inherit}button{cursor:pointer}.app{height:100%;display:flex;flex-direction:column}
+header{height:70px;flex-shrink:0;display:flex;align-items:center;justify-content:space-between;padding:0 20px;border-bottom:1px solid var(--border)}
+.left,.right,.brand{display:flex;align-items:center;gap:12px}.brand{font-size:19px;letter-spacing:1.5px}.logo{width:43px;height:48px;filter:drop-shadow(0 0 8px #c9a45c40)}
+.iconbtn{width:41px;height:41px;border-radius:12px;background:transparent;border:1px solid var(--border);color:#aaa;font-size:19px}.iconbtn:hover{color:var(--light);border-color:var(--gold)}
+.layout{display:flex;flex:1;min-height:0}.sidebar{width:265px;flex-shrink:0;padding:16px 13px;border-right:1px solid var(--border);display:flex;flex-direction:column;background:#0b0b0b}.sidebar.hidden{display:none}
+.newchat{background:#1b1812;border:1px solid #554326;color:var(--light);padding:14px;border-radius:11px;text-align:left;margin-bottom:20px}.section-label{font-size:11px;color:#777;letter-spacing:1.5px;padding:8px}.history{overflow:auto;flex:1}
+.history-item{display:flex;align-items:center;gap:8px;padding:11px 9px;border-radius:9px;color:#bbb;font-size:13px;cursor:pointer}.history-item:hover,.history-item.active{background:#211c14;color:var(--light)}.history-name{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.delete-chat{background:none;border:0;color:#777;font-size:18px}
+.main{flex:1;min-width:0;display:flex;flex-direction:column}#chat{flex:1;overflow:auto;padding:28px 22px;display:flex;flex-direction:column;gap:20px}
+.welcome{margin:auto;text-align:center;max-width:480px;padding:25px}.flame-large{width:155px;height:175px;filter:drop-shadow(0 0 22px #c9a45c45);margin-bottom:15px}.welcome h1{font-size:30px;font-weight:400;margin:0 0 12px}.welcome p{font-size:14px;color:var(--muted);line-height:1.7}
+.message{max-width:80%;padding:15px 18px;border-radius:15px;font-size:15px;line-height:1.7;white-space:pre-wrap;overflow-wrap:anywhere}.message.user{align-self:flex-end;background:#211c14;border:1px solid #493a21}.message.assistant{align-self:flex-start;background:#131313;border:1px solid #292929}.message.error{align-self:flex-start;color:#e5a0a0}
+.composer-area{padding:14px 20px 20px;border-top:1px solid var(--border)}.composer{display:flex;align-items:flex-end;gap:10px;background:#141414;border:1px solid #303030;border-radius:16px;padding:9px 10px 9px 16px}.composer:focus-within{border-color:#80683d}
+textarea{flex:1;resize:none;border:0;outline:0;background:transparent;color:white;padding:10px 0;max-height:140px;min-height:24px;line-height:1.5}textarea::placeholder{color:#777}#send{background:var(--gold);color:#111;border:0;border-radius:11px;width:43px;height:43px;font-size:22px}#send:disabled{opacity:.4}
+.modal{position:fixed;inset:0;background:#000c;display:none;align-items:center;justify-content:center;padding:20px;z-index:10}.modal.open{display:flex}.modal-content{width:100%;max-width:420px;background:#141414;border:1px solid #554326;border-radius:17px;padding:24px}.modal h2{font-size:19px;font-weight:500;margin:0 0 22px}.modal label{display:block;color:#aaa;font-size:13px;margin-bottom:9px}.modal input{width:100%;padding:13px;background:#090909;color:white;border:1px solid #393939;border-radius:10px;outline:none}.modal-actions{display:flex;justify-content:flex-end;gap:10px;margin-top:22px}.modal button{padding:11px 17px;border-radius:9px}.cancel{background:#242424;color:white;border:1px solid #333}.save{background:var(--gold);color:#111;border:0;font-weight:bold}.status{color:var(--muted);font-size:12px;margin-top:12px}
+@media(max-width:650px){header{padding:0 12px}.sidebar{position:absolute;z-index:4;top:70px;bottom:0;left:0;width:min(280px,85vw);box-shadow:10px 0 30px #0009}.sidebar.hidden{display:none}#chat{padding:20px 13px}.message{max-width:92%}.composer-area{padding:11px 11px 16px}.welcome h1{font-size:26px}.flame-large{width:135px;height:155px}}
+</style>
 </head>
 <body>
+<svg xmlns="http://www.w3.org/2000/svg" style="position:absolute;width:0;height:0" aria-hidden="true">
+<defs>
+ <linearGradient id="goldMetal" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff0bd"/><stop offset=".18" stop-color="#d5ad5c"/><stop offset=".38" stop-color="#fff0b0"/><stop offset=".58" stop-color="#98702e"/><stop offset=".78" stop-color="#e6c477"/><stop offset="1" stop-color="#795321"/></linearGradient>
+ <linearGradient id="goldInner" x1="0" y1="0" x2=".8" y2="1"><stop offset="0" stop-color="#fff2c4"/><stop offset=".45" stop-color="#c59a4c"/><stop offset="1" stop-color="#76501e"/></linearGradient>
+ <filter id="relief" x="-40%" y="-40%" width="180%" height="180%"><feGaussianBlur in="SourceAlpha" stdDeviation="2.2" result="blur"/><feOffset in="blur" dx="2" dy="3" result="shadow"/><feComposite in="shadow" in2="SourceAlpha" operator="out" result="shadow2"/><feMerge><feMergeNode in="shadow2"/><feMergeNode in="SourceGraphic"/></feMerge></filter>
+ <symbol id="prometeo-mark" viewBox="0 0 160 190">
+  <g filter="url(#relief)">
+   <path d="M81 12 C83 34 105 42 110 67 C116 92 103 107 93 118 C110 111 126 95 125 73 C147 108 130 140 109 151 C88 163 49 159 32 137 C13 113 27 82 48 61 C47 85 57 94 65 96 C62 67 83 48 81 12Z" fill="url(#goldMetal)" stroke="#f5d994" stroke-width="1.5"/>
+   <path d="M82 75 C91 94 106 103 100 123 C96 140 77 147 61 138 C45 129 48 111 60 98 C59 114 70 117 72 105 C74 94 82 88 82 75Z" fill="url(#goldInner)" stroke="#f5d994" stroke-width="1"/>
+   <path d="M80 24 C78 47 61 66 58 84" fill="none" stroke="#fff0bd" stroke-width="2" stroke-linecap="round" opacity=".8"/>
+   <path d="M38 124 Q34 139 49 149" fill="none" stroke="#fff0bd" stroke-width="2" stroke-linecap="round" opacity=".55"/>
+   <path d="M34 157 Q80 174 126 157 L119 168 Q80 184 41 168Z" fill="url(#goldMetal)" stroke="#f5d994" stroke-width="1.2"/>
+   <path d="M49 172 Q80 181 111 172 L105 180 Q80 188 55 180Z" fill="url(#goldInner)" stroke="#a77c37" stroke-width="1"/>
+   <path d="M45 160 Q80 169 115 160" fill="none" stroke="#fff0bd" stroke-width="1.5" stroke-linecap="round"/>
+  </g>
+ </symbol>
+</defs></svg>
 <div class="app">
-  <header>
-    <div class="brand"><div class="mark"><svg viewBox="0 0 32 32" fill="none" aria-hidden="true"><path d="M17 3c1 7-5 8-5 14 0 3 2 5 5 5 4 0 6-3 5-7 4 4 4 9 1 12-4 4-13 2-15-4C5 16 12 11 17 3Z" stroke="#D5AD5B" stroke-width="1.7" stroke-linejoin="round"/><path d="M11 27h11" stroke="#D5AD5B" stroke-width="1.7" stroke-linecap="round"/></svg></div>PROMETEO</div>
-    <button class="iconbtn" id="settings" aria-label="Impostazioni">⚙</button>
-  </header>
-  <main>
-    <section id="home">
-      <div class="eyebrow">IL TUO ASSISTENTE PERSONALE</div>
-      <h1>Buongiorno.</h1>
-      <p class="sub">La conoscenza, sempre a disposizione.</p>
-      <div class="tools">
-        <button class="tool" data-prompt="Aiutami a cercare informazioni sul web."><b>⌕</b><span>Cerca sul web</span></button>
-        <button class="tool" data-prompt="Vorrei creare un'immagine. Aiutami a definire l'idea."><b>✧</b><span>Crea immagini</span></button>
-        <button class="tool" data-prompt="Aiutami a organizzare i miei impegni."><b>▦</b><span>Organizza</span></button>
-        <button class="tool" data-prompt="Vorrei gestire le mie preferenze e la mia memoria."><b>◈</b><span>Memoria</span></button>
-      </div>
-    </section>
-    <section id="chatArea">
-      <div class="messages" id="messages"></div>
-      <form class="chat" id="chatForm">
-        <input id="prompt" autocomplete="off" placeholder="Scrivi a Prometeo..." aria-label="Messaggio">
-        <button class="send" type="submit">Invia</button>
-      </form>
-      <p class="note" id="status">Anteprima iniziale · AI non ancora collegata</p>
-    </section>
-    <section id="settingsArea" class="hidden">
-      <div class="eyebrow">PERSONALIZZAZIONE</div><h1>Impostazioni</h1>
-      <p class="sub">Prometeo · Tema nero e oro</p>
-      <div class="tool"><b>Connessione AI</b><span>Da configurare con un servizio AI e un backend sicuro.</span></div>
-      <p class="note">Non inserire chiavi API o password in questa pagina.</p>
-      <button class="iconbtn" id="back">← Torna alla chat</button>
-    </section>
-  </main>
-  <footer> PROMETEO · INTELLIGENCE • PERSONAL ASSISTANT </footer>
-</div>
+<header><div class="left"><button class="iconbtn" id="historyToggle" aria-label="Cronologia">☰</button><div class="brand"><svg class="logo" viewBox="0 0 160 190"><use href="#prometeo-mark"/></svg><span>Prometeo</span></div></div><div class="right"><button class="iconbtn" id="settings" aria-label="Impostazioni">⚙</button></div></header>
+<div class="layout"><aside class="sidebar" id="sidebar"><button class="newchat" id="newChat">＋ &nbsp; Nuova conversazione</button><div class="section-label">CRONOLOGIA</div><div class="history" id="history"></div></aside>
+<main class="main"><div id="chat"></div><div class="composer-area"><div class="composer"><textarea id="prompt" rows="1" placeholder="Scrivi un messaggio..." aria-label="Scrivi un messaggio"></textarea><button id="send" aria-label="Invia">↑</button></div></div></main></div></div>
+<div class="modal" id="settingsModal"><div class="modal-content"><h2>Impostazioni</h2><label for="workerUrl">Indirizzo del servizio AI</label><input id="workerUrl" type="url" placeholder="https://nome.workers.dev"><div class="status" id="connectionStatus">Collega il tuo Worker Cloudflare.</div><div class="modal-actions"><button class="cancel" id="closeSettings">Annulla</button><button class="save" id="saveSettings">Salva</button></div></div></div>
 <script>
-  const messages=document.getElementById('messages'), input=document.getElementById('prompt');
-  function add(text,who){const d=document.createElement('div');d.className='msg '+who;d.textContent=text;messages.appendChild(d)}
-  function send(text){if(!text.trim())return;document.getElementById('home').classList.add('hidden');add(text,'user');input.value='';add('Sono la prima versione di Prometeo. L’interfaccia è pronta; per rispondere con un modello AI dobbiamo ancora collegare in modo sicuro il servizio di intelligenza artificiale.','assistant')}
-  document.getElementById('chatForm').addEventListener('submit',e=>{e.preventDefault();send(input.value)});
-  document.querySelectorAll('[data-prompt]').forEach(b=>b.addEventListener('click',()=>{input.value=b.dataset.prompt;input.focus()}));
-  document.getElementById('settings').onclick=()=>{document.getElementById('home').classList.add('hidden');document.getElementById('chatArea').classList.add('hidden');document.getElementById('settingsArea').classList.remove('hidden')};
-  document.getElementById('back').onclick=()=>{document.getElementById('settingsArea').classList.add('hidden');document.getElementById('chatArea').classList.remove('hidden');document.getElementById('home').classList.remove('hidden')};
-  if('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('./sw.js').catch(()=>{});
+const $=id=>document.getElementById(id);const chatBox=$("chat"),promptInput=$("prompt");
+let workerUrl=localStorage.getItem("prometeo_worker")||"https://icy-term-df75.tommasomattiocco.workers.dev";let conversations=[],currentId=null,busy=false;
+try{conversations=JSON.parse(localStorage.getItem("prometeo_chats")||"[]");if(!Array.isArray(conversations))conversations=[]}catch{conversations=[]}
+function saveChats(){localStorage.setItem("prometeo_chats",JSON.stringify(conversations))}function current(){return conversations.find(c=>c.id===currentId)}
+function newChat(){if(busy)return;currentId=Date.now().toString(36)+Math.random().toString(36).slice(2);conversations.unshift({id:currentId,title:"Nuova conversazione",messages:[],updated:Date.now()});saveChats();renderChat();renderHistory();promptInput.focus();if(innerWidth<=650)$("sidebar").classList.add("hidden")}
+function renderChat(){chatBox.innerHTML="";const c=current();if(!c||!c.messages.length){chatBox.innerHTML=`<div class="welcome"><svg class="flame-large" viewBox="0 0 160 190"><use href="#prometeo-mark"/></svg><h1>Come posso aiutarti?</h1><p>La conoscenza è l'inizio di ogni grande idea.</p></div>`;return}c.messages.forEach(m=>addMessage(m.role,m.content));chatBox.scrollTop=chatBox.scrollHeight}
+function renderHistory(){const box=$("history");box.innerHTML="";[...conversations].sort((a,b)=>b.updated-a.updated).forEach(c=>{const item=document.createElement("div");item.className="history-item"+(c.id===currentId?" active":"");const name=document.createElement("span");name.className="history-name";name.textContent=c.title||"Nuova conversazione";const del=document.createElement("button");del.className="delete-chat";del.textContent="×";del.title="Elimina conversazione";del.onclick=e=>{e.stopPropagation();if(!confirm("Eliminare questa conversazione?"))return;conversations=conversations.filter(x=>x.id!==c.id);if(currentId===c.id)currentId=null;saveChats();if(!currentId)newChat();else{renderChat();renderHistory()}};item.append(name,del);item.onclick=()=>{if(busy)return;currentId=c.id;renderChat();renderHistory();if(innerWidth<=650)$("sidebar").classList.add("hidden")};box.append(item)});if(!conversations.length)box.innerHTML='<div style="padding:10px;color:#777;font-size:13px">Nessuna conversazione.</div>'}
+function addMessage(role,content){const el=document.createElement("div");el.className="message "+role;el.textContent=content;chatBox.append(el);chatBox.scrollTop=chatBox.scrollHeight;return el}
+function store(role,content){const c=current();if(!c)return;c.messages.push({role,content});c.updated=Date.now();if(c.title==="Nuova conversazione"&&role==="user")c.title=content.slice(0,38)+(content.length>38?"…":"");saveChats();renderHistory()}
+async function sendMessage(){const text=promptInput.value.trim();if(!text||busy)return;if(!workerUrl){$("settingsModal").classList.add("open");return}if(!currentId)newChat();busy=true;$("send").disabled=true;promptInput.value="";promptInput.style.height="auto";addMessage("user",text);store("user",text);const typing=addMessage("assistant","Prometeo sta elaborando...");try{const response=await fetch(workerUrl.replace(/\/+$/,"")+"/api/chat",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({messages:current().messages})});if(!response.ok)throw new Error("Errore HTTP "+response.status);const data=await response.json();if(!data.risposta)throw new Error(data.errore||"Risposta non valida");typing.remove();addMessage("assistant",data.risposta);store("assistant",data.risposta)}catch(e){typing.remove();addMessage("error","Non riesco a collegarmi al servizio AI. Controlla il Worker e riprova.\n"+e.message)}finally{busy=false;$("send").disabled=false;promptInput.focus()}}
+$("newChat").onclick=newChat;$("historyToggle").onclick=()=>$("sidebar").classList.toggle("hidden");$("settings").onclick=()=>{$("workerUrl").value=workerUrl;$("settingsModal").classList.add("open")};$("closeSettings").onclick=()=>$("settingsModal").classList.remove("open");
+$("saveSettings").onclick=()=>{const value=$("workerUrl").value.trim().replace(/\/+$/,"");if(!/^https:\/\/[a-z0-9.-]+(?::\d+)?$/i.test(value)){$("connectionStatus").textContent="Inserisci un indirizzo HTTPS valido.";return}workerUrl=value;localStorage.setItem("prometeo_worker",workerUrl);$("settingsModal").classList.remove("open")};
+$("send").onclick=sendMessage;promptInput.addEventListener("keydown",e=>{if(e.key==="Enter"&&!e.shiftKey){e.preventDefault();sendMessage()}});promptInput.addEventListener("input",()=>{promptInput.style.height="auto";promptInput.style.height=Math.min(promptInput.scrollHeight,140)+"px"});
+if(conversations.length){currentId=[...conversations].sort((a,b)=>b.updated-a.updated)[0].id}else{currentId=Date.now().toString(36);conversations.push({id:currentId,title:"Nuova conversazione",messages:[],updated:Date.now()});saveChats()}renderChat();renderHistory();
 </script>
 </body></html>
